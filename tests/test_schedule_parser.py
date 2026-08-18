@@ -79,3 +79,25 @@ class TestParseArrangedList:
         item = make_item(courseName="无安排课程", titleDetail=["无安排课程"])
         rows = parse_arranged_list([item])
         assert rows == [["无安排课程", 1, 1, 2, "", "", ""]]
+
+
+class TestMergeMultiRoom:
+    def test_merge_and_groups(self):
+        rows = [
+            ["证券投资课程设计", 5, 9, 12, "吴冬梅", "1号B405-微机室", "10周"],
+            ["证券投资课程设计", 5, 9, 12, "吴冬梅", "1号B403-微机室", "10周"],
+            ["证券投资课程设计", 2, 5, 8, "吴冬梅", "1号B409-微机室", "10周"],
+        ]
+        merged, groups = merge_multi_room(rows)
+        assert merged == [
+            ["证券投资课程设计", 5, 9, 12, "吴冬梅", "1号B405-微机室 / 1号B403-微机室", "10周"],
+            ["证券投资课程设计", 2, 5, 8, "吴冬梅", "1号B409-微机室", "10周"],
+        ]
+        assert len(groups) == 1
+        assert groups[0][0] == "证券投资课程设计"
+        assert set(groups[0][2]) == {"1号B405-微机室", "1号B403-微机室"}
+
+    def test_no_duplicates(self):
+        rows = [["课程A", 1, 1, 2, "师", "地点甲", "1-16周"]]
+        merged, groups = merge_multi_room(rows)
+        assert merged == rows and groups == []

@@ -56,4 +56,25 @@ def parse_arranged_list(arranged_list):
 
 
 def merge_multi_room(rows):
-    raise NotImplementedError
+    """合并除地点外完全相同的记录（同一课程因人数多安排在多个教室）。
+
+    判定键：课程名称、星期、开始/结束节数、老师、周数；地点用 " / " 连接。
+    返回 (合并后的列表, 合并组信息列表[(名称, 周数, [地点...])])。
+    """
+    merged = {}
+    order = []
+    for r in rows:
+        key = (r[0], r[1], r[2], r[3], r[4], r[6])
+        if key in merged:
+            if r[5] and r[5] not in merged[key][5]:
+                merged[key][5].append(r[5])
+        else:
+            merged[key] = r[:5] + [[r[5]] if r[5] else []] + [r[6]]
+            order.append(key)
+    result, groups = [], []
+    for key in order:
+        name, day, begin, end, teacher, places, weeks = merged[key]
+        if len(places) > 1:
+            groups.append((name, weeks, places))
+        result.append([name, day, begin, end, teacher, " / ".join(places), weeks])
+    return result, groups
