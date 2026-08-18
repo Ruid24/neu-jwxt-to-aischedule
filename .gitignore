@@ -1,0 +1,8 @@
+browser_profile/
+build/
+dist/
+*.spec
+__pycache__/
+*.pyc
+schedule_*.csv
+venv/
