@@ -48,6 +48,8 @@ def launch_browser(browser_path, profile_dir, port, url="http://jwxt.neu.edu.cn"
         f"--user-data-dir={profile_dir}",
         "--no-first-run",
         "--no-default-browser-check",
+        "--disable-sync",                # 禁止账号同步，避免插件/扩展同步弹窗
+        "--hide-crash-restore-bubble",   # 工具结束时会强杀浏览器进程，隐藏"未正常关闭"恢复提示
         url,
     ])
 
